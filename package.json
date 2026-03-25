@@ -1,5 +1,5 @@
 {
-  "name": "webflow-sync-api",
+  "name": "cf-moto-webflow-sync-api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
