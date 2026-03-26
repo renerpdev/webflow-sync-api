@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuentra tu Concesionario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Finsweet Attributes -->
+<script async type="module"
+src="https://cdn.jsdelivr.net/npm/@finsweet/attributes@2/attributes.js"
+fs-list
+></script>
+
+<style>
+/* ================================================================
+   VARIABLES
+   ================================================================ */
+:root {
+  --primary: #009FC2;
+  --accent: #00EFD1;
+  --accent-bg: rgba(0, 239, 209, 0.08);
+  --dark: #1b1b1b;
+  --text: #333;
+  --text-mid: #555;
+  --text-light: #999;
+  --border: #ddd;
+  --bg: #ffffff;
+  --bg-panel: #F4F4F4;
+  --bg-card-hover: #d4eeee;
+  --font-display: Supremelltt, sans-serif;
+  --font-body: Supremelltt, sans-serif;
+}
+
+/* ================================================================
+   RESET
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button { border: none; background: none; cursor: pointer; font-family: inherit; }
+input, select { font-family: inherit; }
+
+/* ================================================================
+   HEADER — title left, buttons right
+   ================================================================ */
+.dl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 44px 52px 36px;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: var(--bg);
+}
+
+.dl-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(26px, 3.6vw, 44px);
+  color: var(--dark);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.dl-type-btns {
+  display: flex;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.dl-type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dark);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.dl-type-btn svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* Active state */
+.dl-type-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--dark);
+}
+
+.dl-type-btn.active svg path { fill: var(--dark); }
+.dl-type-btn:not(.active) svg path { fill: var(--dark); }
+
+.dl-type-btn:not(.active):hover { background: var(--accent-bg); }
+
+/* ================================================================
+   BODY — left panel + right map
+   ================================================================ */
+.dl-body {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- Left Panel ---- */
+.dl-panel {
+  width: 40%;
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+}
+
+/* Controls row */
+.dl-controls {
+  display: flex;
+  gap: 12px;
+  padding: 22px 28px 18px 52px;
+}
+
+.dl-select-wrap {
+  position: relative;
+}
+
+.dl-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 10px 40px 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+  min-width: 160px;
+  line-height: 1.4;
+}
+
+.dl-select:focus { outline: none; border-color: var(--primary); }
+
+.dl-select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--text-mid);
+  pointer-events: none;
+}
+
+.dl-search {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 15px;
+  color: var(--text);
+  min-width: 100px;
+}
+
+.dl-search::placeholder { color: var(--text-light); }
+.dl-search:focus { outline: none; border-color: var(--primary); }
+
+/* Scrollable dealer list */
+.dl-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 28px 32px 52px;
+  /* ~600px max so it doesn't grow forever */
+  max-height: calc(100vh - 200px);
+  min-height: 500px;
+}
+
+.dl-list::-webkit-scrollbar { width: 3px; }
+.dl-list::-webkit-scrollbar-track { background: transparent; }
+.dl-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Group heading */
+.dl-group-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--dark);
+  margin: 28px 0 0;
+  padding-bottom: 8px;
+  position: relative;
+  display: block;
+}
+
+.dl-group-label::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--primary);
+  margin-top: 6px;
+  border-radius: 2px;
+}
+
+.dl-group-label:first-child { margin-top: 8px; }
+
+/* Dealer card */
+.dl-card {
+  padding: 16px 0;
+  cursor: pointer;
+  transition: background 0.12s, padding 0.12s;
+  border-bottom: 1px solid var(--dark);
+}
+
+.dl-card:last-child {
+  border-bottom: none;
+}
+
+.dl-card:hover,
+.dl-card.active {
+  background: var(--bg-card-hover);
+  padding-left: 12px;
+}
+
+.dl-card-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+
+.dl-card-address {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.dl-card-email {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-top: 1px;
+}
+
+.dl-card-phone {
+  font-size: 14px;
+  color: var(--text);
+  margin-top: 1px;
+}
+
+.dl-no-results {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+/* ---- Map ---- */
+.dl-map-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 700px;
+}
+
+#dlMap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* InfoWindow styling */
+.gm-style-iw-c { border-radius: 6px !important; box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important; padding: 0 !important; }
+.gm-style-iw-d { overflow: hidden !important; }
+.gm-style-iw-ch { padding-top: 0 !important; height: 0 !important; }
+
+.dl-popup {
+  font-family: var(--font-body);
+  min-width: 200px;
+  max-width: 280px;
+}
+
+.dl-popup-img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px 4px 0 0;
+}
+
+.dl-popup-body {
+  padding: 14px 18px;
+}
+
+.dl-popup-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 5px;
+}
+
+.dl-popup-address {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 3px;
+}
+
+.dl-popup-email {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 2px;
+}
+
+.dl-popup-phone {
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
+.dl-popup-directions {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 16px;
+  background: var(--primary);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background 0.15s;
+}
+
+.dl-popup-directions:hover { background: var(--primary); }
+.dl-popup-directions:disabled { opacity: 0.6; cursor: wait; }
+
+.dl-popup-website a,
+.dl-card-website a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  margin-top: 6px;
+  transition: color 0.15s;
+  text-decoration: underline;
+}
+
+.dl-popup-website a:hover,
+.dl-card-website a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 960px) {
+  .dl-header { padding: 28px 24px 24px; }
+  .dl-body { flex-direction: column; }
+  .dl-panel { width: 100%; min-width: unset; }
+  .dl-controls { padding: 16px 24px; }
+  .dl-list { padding: 0 24px 24px; max-height: 45vh; min-height: 300px; }
+  .dl-map-wrap { min-height: 420px; height: 55vh; }
+}
+
+@media (max-width: 520px) {
+  .dl-header { padding: 20px 16px; }
+  .dl-type-btn { padding: 10px 16px; font-size: 11px; gap: 6px; }
+  .dl-type-btn svg { width: 20px; height: 20px; }
+  .dl-controls { padding: 12px 16px; }
+  .dl-list { padding: 0 16px 16px; }
+}
+
+/* Hidden CMS wrapper */
+.dl-cms-data { display: none !important; }
+</style>
+
+</head>
+<body>
+
+<section class="dl-section">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <div class="dl-header">
+    <h2 class="dl-title">Encuentra tu concesionario</h2>
+    <div class="dl-type-btns">
+      <button class="dl-type-btn active" data-type="motorcycle">
+        <svg viewBox="0 0 25 23" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#motoIcon)">
+            <path d="M20.9527 14.8267C20.5821 14.8267 20.2259 14.8813 19.8842 14.9758L19.492 14.1941C19.9741 14.0341 20.4886 13.9432 21.0246 13.9432C22.1615 13.9432 23.2084 14.3359 24.0394 14.994H24.7194C23.8344 13.5651 22.2658 12.6125 20.4742 12.6125C19.9021 12.6125 19.3517 12.7107 18.8372 12.8889L18.7149 12.6453C19.3877 12.3544 19.5208 11.5 19.1538 10.7946C18.7869 10.0893 18.0673 9.76208 17.4342 10.0857L17.2075 9.62392C17.3118 9.43849 17.3766 9.22761 17.3766 8.99856C17.3766 8.29685 16.8118 7.72603 16.1174 7.72603H14.6676L12.1816 7.43517C12.1816 7.43517 10.7102 5.64273 9.58051 4.87921C8.88617 4.6647 8.29616 4.54835 7.86444 4.48291C7.1665 4.63198 6.88229 5.21734 6.72759 5.65727C6.04763 7.57697 5.71665 9.83843 6.14477 11.7399C6.22032 12.0708 6.37862 12.4926 7.04418 12.7471L10.5915 13.6451L10.3144 14.7031L9.64527 14.5504L9.74961 14.1468C9.74961 14.1468 7.52626 13.6269 6.80314 13.3979C5.77781 13.0706 5.56915 12.278 5.4936 11.9617L4.99352 11.9254C4.64455 11.9254 4.36034 12.1908 4.36034 12.5144V12.8089H2.00748C1.68729 12.8089 1.3707 12.8598 1.3707 13.3761V14.7467C2.1406 14.2414 3.05799 13.9469 4.04375 13.9469C6.01525 13.9469 7.70974 15.1212 8.49403 16.8119L7.63779 17.0446C6.96503 15.7284 5.61232 14.8267 4.04375 14.8267C1.80961 14.8267 0 16.6592 0 18.9134C0 21.1675 1.80961 23 4.04375 23C6.06202 23 7.73133 21.502 8.03353 19.5496L6.26709 20.0223C5.86056 20.8512 5.01871 21.4221 4.04375 21.4221C2.67305 21.4221 1.56138 20.2986 1.56138 18.9134C1.56138 17.5281 2.67305 16.4047 4.04375 16.4047C4.882 16.4047 5.61951 16.8264 6.06922 17.4663L3.82069 18.0771C3.36379 18.2007 3.08678 18.677 3.21629 19.1351C3.38538 19.7241 3.94301 19.8332 4.2632 19.746L9.04447 18.448V20.0914C9.04447 20.5058 9.17398 20.6876 9.58051 20.6876H14.5848C15.4015 20.6876 16.1066 20.3677 16.1066 19.0697C16.1066 16.6883 16.9413 15.7357 18.2184 14.8376L20.4202 19.2369C20.5857 19.5496 20.9634 19.7496 21.3772 19.5533C21.7333 19.386 21.8701 18.9424 21.6902 18.5861L20.6145 16.4338C20.726 16.4156 20.8375 16.4083 20.9563 16.4083C22.327 16.4083 23.4386 17.5318 23.4386 18.917C23.4386 20.3022 22.327 21.4257 20.9563 21.4257C19.5856 21.4257 18.4739 20.3022 18.4739 18.917C18.4739 18.5425 18.5566 18.1862 18.7041 17.8662L17.9127 16.2265C17.2903 16.9428 16.9089 17.8844 16.9089 18.9134C16.9089 21.1712 18.7185 23 20.9527 23C23.1868 23 24.9964 21.1675 24.9964 18.9134C24.9964 16.6592 23.1868 14.8267 20.9527 14.8267ZM14.905 11.38C14.7467 11.1764 14.5021 11.0455 14.2287 11.0455H13.8617C13.5127 11.0455 13.2393 11.2455 13.099 11.5254C13.6135 12.009 13.725 12.7834 13.5775 13.416C13.3149 14.5359 12.0341 18.0589 11.9406 18.3171C11.8614 18.5534 11.7319 18.757 11.57 18.917L10.9404 18.5207C11.0987 18.4334 11.2246 18.2916 11.293 18.088C11.293 18.088 12.6493 14.3686 12.9119 13.2597C13.0091 12.8452 12.9767 12.1035 12.3651 11.8527L9.27112 10.1947L9.79637 7.88601L11.4117 9.20944C11.642 9.38032 11.9154 9.41668 12.1744 9.3985C12.5306 9.37305 13.0235 9.34396 13.4911 9.31851C13.5631 9.58756 13.7178 9.82025 13.9265 9.99113C14.1423 10.162 14.4085 10.2711 14.7036 10.2711H15.9268L16.711 11.8163C16.0743 11.2927 15.3331 11.2673 14.9086 11.38H14.905Z"/>
+            <path d="M11.1999 4.84653C11.5776 4.50113 11.887 3.67217 11.887 3.67217L11.4193 3.48675L11.0272 3.55946C10.8869 3.5122 10.8257 3.48311 10.6746 3.39949C9.98385 3.0141 10.5919 2.25058 10.8509 2.04334L11.9374 2.48327L12.0381 2.32693C12.1676 2.01425 11.7539 1.12349 11.2358 0.73082C10.8257 0.418142 10.0018 0.00366211 9.1528 0.00366211C8.49083 0.00366211 7.73533 0.352698 7.30721 0.992597C6.31066 2.47963 7.13093 3.81397 7.13093 3.81397C7.13093 3.81397 8.91536 3.84306 11.1999 4.85017V4.84653Z"/>
+          </g>
+          <defs><clipPath id="motoIcon"><rect width="25" height="23"/></clipPath></defs>
+        </svg>
+        Motos
+      </button>
+      <button class="dl-type-btn" data-type="atv">
+        <svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#atvIcon)">
+            <path d="M18.4403 13.8326C19.5105 13.8326 20.4928 14.1911 21.2849 14.7896H21.5665V13.1262C21.5665 12.211 21.1969 11.7308 20.3238 11.4454L16.7328 10.1857L15.8139 8.17779L14.6486 8.73805L15.314 10.0674C14.7014 10.2066 14.2262 10.3597 13.5115 10.6798C13.6769 11.0974 13.691 11.5707 13.5925 11.9848L12.0575 16.4635L11.1562 16.0946C11.1562 16.0946 12.4025 12.7504 12.6419 11.7551C12.7299 11.3828 12.6982 10.7181 12.1385 10.4919L9.29736 9.00253L9.77968 6.9285L11.3146 7.93071C11.5611 8.07339 11.716 8.10819 11.8779 8.10819L14.11 7.97247C14.286 7.96203 14.8739 7.94115 14.8845 7.30085C14.8915 6.7197 14.3916 6.62923 14.3916 6.62923L12.0328 6.33691C12.0328 6.33691 10.7654 5.07023 9.77968 4.416C9.25512 4.21069 8.79744 4.08193 8.45595 3.99841C7.49131 4.06801 7.01604 4.95191 6.86817 5.40082C6.39994 6.79974 6.14998 9.04428 6.50556 10.4606C6.57949 10.7564 6.71679 11.0383 7.26248 11.2993L10.519 12.1066L10.2866 13.0149L6.94915 12.1901C6.21335 11.9291 5.82961 11.4559 5.66062 11.0522L5.17126 10.9756C4.85089 10.9756 4.59037 11.2262 4.59037 11.5394V11.8491L0.707189 11.6159C0.136858 11.5568 0.256557 11.8874 0.256557 12.4094V13.5334L4.13622 13.937C5.27688 14.0658 6.27672 14.64 6.95619 15.4786C7.67086 16.2825 8.10741 17.3334 8.10741 18.4853C8.10741 18.6976 8.08629 18.9029 8.05812 19.1082H12.8496C12.8496 19.1082 13.7403 19.1534 13.7403 18.4853C13.7403 15.9206 15.8491 13.8361 18.4438 13.8361L18.4403 13.8326Z"/>
+            <path d="M18.4411 14.9636C16.4767 14.9636 14.8818 16.54 14.8818 18.4818C14.8818 20.4236 16.4767 22 18.4411 22C20.4056 22 22.0004 20.4271 22.0004 18.4818C22.0004 16.5365 20.4056 14.9636 18.4411 14.9636ZM18.4411 20.0895C17.5434 20.0895 16.8146 19.3692 16.8146 18.4818C16.8146 17.5944 17.5434 16.8741 18.4411 16.8741C19.3389 16.8741 20.0676 17.5944 20.0676 18.4818C20.0676 19.3692 19.3389 20.0895 18.4411 20.0895Z"/>
+            <path d="M3.47832 15.0437C1.55609 15.0437 0 16.5853 0 18.4819C0 20.3784 1.55961 21.92 3.47832 21.92C5.39702 21.92 6.95663 20.3819 6.95663 18.4819C6.95663 16.5818 5.39702 15.0437 3.47832 15.0437ZM3.47832 20.0548C2.6017 20.0548 1.88702 19.3518 1.88702 18.4819C1.88702 17.6119 2.6017 16.9089 3.47832 16.9089C4.35494 16.9089 5.06961 17.6119 5.06961 18.4819C5.06961 19.3518 4.35846 20.0548 3.47832 20.0548Z"/>
+            <path d="M9.96364 -8.75518e-05C10.7241 0.0207919 11.4247 0.49058 11.7662 0.796812C12.1957 1.18308 12.4984 1.9939 12.3576 2.25489L12.2555 2.38365L11.3191 1.91386C11.0691 2.07394 10.4636 2.69684 11.0515 3.08659C11.1782 3.17359 11.231 3.20143 11.3543 3.25363L11.7098 3.22231L12.1147 3.42414C12.1147 3.42414 11.7732 4.12709 11.4071 4.39852C9.44612 3.34063 7.8513 3.17359 7.8513 3.17359C7.8513 3.17359 7.20704 1.92778 8.23153 0.720254C8.73145 0.132149 9.54118 -0.0105273 9.96364 -8.75518e-05Z"/>
+          </g>
+          <defs><clipPath id="atvIcon"><rect width="22" height="22"/></clipPath></defs>
+        </svg>
+        Quads / ATV
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       BODY: LEFT PANEL + MAP
+       ============================================================ -->
+  <div class="dl-body">
+
+    <!-- Left panel -->
+    <div class="dl-panel">
+      <div class="dl-controls">
+        <div class="dl-select-wrap">
+          <select class="dl-select" id="dlProvince">
+            <option value="">Todas las provincias</option>
+          </select>
+        </div>
+        <input type="text" class="dl-search" id="dlSearch" placeholder="CP">
+      </div>
+      <div class="dl-list" id="dlList"></div>
+    </div>
+
+    <!-- Map -->
+    <div class="dl-map-wrap">
+      <div id="dlMap"></div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       CMS DATA (Collection List)
+       ============================================================
+       In Webflow:
+       1. Add a Collection List bound to "Concesionarios".
+       2. Inside each Collection Item, place a single Div Block.
+       3. Give that Div Block the class: dl-cms-item
+       4. Add Custom Attributes on each Div Block, binding each
+          data-* attribute to the corresponding CMS field:
+
+          data-name         → name
+          data-slug         → slug
+          data-cms-id       → cms-id
+          data-street       → street
+          data-city         → city
+          data-zip          → zip
+          data-state        → state
+          data-country      → country  (e.g. "ES")
+          data-latitude     → latitude
+          data-longitude    → longitude
+          data-tags         → tags  ("motorcycle", "atv", or "motorcycle; atv")
+          data-phone        → phone
+          data-email        → email
+          data-website-url  → website-url
+          data-image        → image (URL)
+
+       5. Wrap the entire Collection List in a container with
+          class="dl-cms-data" so it stays hidden.
+       ============================================================ -->
+  <div class="dl-cms-data" id="dlCmsData">
+    <!-- Webflow will generate one .dl-cms-item per CMS entry.
+         Below are seed items for local testing. -->
+    <div class="dl-cms-item" data-name="AUTO PALACIOS MOBILITY" data-slug="auto-palacios-mobility" data-cms-id="d02d5b10f578" data-street="Avenida de Antibióticos, 60" data-city="León" data-zip="24009" data-state="León" data-country="ES" data-latitude="42.5844905412901" data-longitude="-5.5836802288358" data-tags="motorcycle" data-phone="8987204112" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BARRAGAN MOTORSPORT" data-slug="barragan-motorsport" data-cms-id="88ec873f787e" data-street="P.I. las Nieves, C. Plasencia, 45" data-city="Móstoles" data-zip="28935" data-state="Madrid" data-country="ES" data-latitude="40.35269773" data-longitude="-3.87839876" data-tags="atv,demo-motorcycle,motorcycle" data-phone="914 69 84 48" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BARRAGAN MOTOS" data-slug="barragan-motos" data-cms-id="63a2dff97aea" data-street="Avenida del Manzanares, 162" data-city="Madrid" data-zip="28019" data-state="Madrid" data-country="ES" data-latitude="40.3960647226553" data-longitude="-3.70884246055124" data-tags="atv,demo-motorcycle,motorcycle" data-phone="914 69 84 48" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BAZTAN MOTOR" data-slug="baztan-motor" data-cms-id="85cc3a5816ed" data-street="Polígono Zaldubia, S/N" data-city="Irurita" data-zip="31730" data-state="Navarra" data-country="ES" data-latitude="43.13363941" data-longitude="-1.55227175" data-tags="atv" data-phone="948 452 119" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BLASCO BIKES" data-slug="blasco-bikes" data-cms-id="adaa7d5d6ee5" data-street="Avenida de Manuel Rodríguez Ayuso, 114, Local 2" data-city="Zaragoza" data-zip="50012" data-state="Zaragoza" data-country="ES" data-latitude="41.645129932232" data-longitude="-0.935951200983009" data-tags="atv,motorcycle" data-phone="689 45 15 29" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BOX 77" data-slug="box-77" data-cms-id="b6ed81f82c7d" data-street="Avenida del Profesor Arnold Jarold Toynbee, 56" data-city="Córdoba" data-zip="14007" data-state="Córdoba" data-country="ES" data-latitude="37.9027501953775" data-longitude="-4.76953341534318" data-tags="demo-motorcycle,motorcycle" data-phone="957 40 89 79" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BUGGIES CERDANYA" data-slug="buggies-cerdanya" data-cms-id="d574747c1b22" data-street="Carrer Major, 26" data-city="25721 Pi" data-zip="25721" data-state="Lleida" data-country="ES" data-latitude="42.35216845" data-longitude="1.76222477" data-tags="atv" data-phone="676 50 19 66" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="BURN OUT" data-slug="burn-out" data-cms-id="dff8e7bf0d4b" data-street="Carrer Setze de Juliol, 30, Nord" data-city="Palma" data-zip="7009" data-state="Islas Baleares" data-country="ES" data-latitude="39.5986362106159" data-longitude="2.66462891058427" data-tags="demo-motorcycle,motorcycle" data-phone="871 96 13 45" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="Barcelona (test)" data-slug="barcelona-test" data-cms-id="646ea9ab29c7" data-street="Gran Via de les Corts Catalanes, 75-93" data-city="Barcelona" data-zip="08014" data-state="Barcelona" data-country="ES" data-latitude="41.36543344015249" data-longitude="2.1359373174042755" data-tags="" data-phone="" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="CASA GROBAS" data-slug="casa-grobas" data-cms-id="88857b6d6cb1" data-street="Rua Santiago, 2" data-city="Padrón" data-zip="15900" data-state="A Coruña" data-country="ES" data-latitude="42.73911663" data-longitude="-8.66255051" data-tags="atv" data-phone="981 81 01 52 / 667 735 960" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="CELTAVENTURA" data-slug="celtaventura" data-cms-id="77a06165e9c5" data-street="Rúa Travesía, 3" data-city="Viana do Bolo" data-zip="32550" data-state="Ourense" data-country="ES" data-latitude="42.18297681" data-longitude="-7.1120166" data-tags="atv" data-phone="988 34 00 90" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="COMERAUTO" data-slug="comerauto" data-cms-id="510bc39fd927" data-street="Villa Cabral, 1" data-city="Sal Rel" data-zip="5110" data-state="Cabo Verde" data-country="CV" data-latitude="16.18258293" data-longitude="-22.917034" data-tags="atv" data-phone="2389829021" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="COMERCIAL JL NOMBELA" data-slug="comercial-jl-nombela" data-cms-id="faf0e18efeb3" data-street="C. Torrijos, 32" data-city="Gerindote" data-zip="45518" data-state="Toledo" data-country="ES" data-latitude="39.97196250945428" data-longitude="-4.297736648421223" data-tags="atv" data-phone="925 76 00 43" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="COMERCIAL LLANOS" data-slug="comercial-llanos" data-cms-id="75dc57b15a85" data-street="Avenida Vegas Alta, 48" data-city="Don Benito" data-zip="6400" data-state="Badajoz" data-country="ES" data-latitude="38.96339371" data-longitude="-5.84601003" data-tags="atv" data-phone="924 81 03 78" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="CRS MOTOR/QUADEXTREMASTUR" data-slug="crs-motor-quadextremastur" data-cms-id="792c563bcd24" data-street="Poligono El Sutu, 10" data-city="Pola de Laviana" data-zip="33980" data-state="Asturias" data-country="ES" data-latitude="43.248471516522706" data-longitude="-5.569499480392214" data-tags="atv" data-phone="984 10 05 14" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="DAMOTOS" data-slug="damotos" data-cms-id="65390a7eee17" data-street="Carretera Granada 301" data-city="Almería" data-zip="4009" data-state="Almería" data-country="ES" data-latitude="36.85104899" data-longitude="-2.45408381" data-tags="atv" data-phone="950 625 445" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="DARYSO MOTOR" data-slug="daryso-motor" data-cms-id="d1c0ce55de18" data-street="P.I. La Chimenea, 25" data-city="Ceuta" data-zip="51003" data-state="Ceuta" data-country="ES" data-latitude="35.8746051008152" data-longitude="-5.34723057772546" data-tags="motorcycle" data-phone="680 42 61 24" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="DD BIKES" data-slug="dd-bikes" data-cms-id="0c12c4b19c5b" data-street="Calle Eufemiano Fuentes Cabrera" data-city="Las Palmas de Gran Canaria" data-zip="35014" data-state="Las Palmas" data-country="ES" data-latitude="28.0996100890378" data-longitude="-15.4372293711642" data-tags="demo-motorcycle,motorcycle" data-phone="828 01 42 59" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="DEMOTO" data-slug="demoto" data-cms-id="767dda66326b" data-street="Calle de Alfredo Corrochano, 57 y 65" data-city="Cruz de Humilladero" data-zip="29006" data-state="Málaga" data-country="ES" data-latitude="36.71360835523164" data-longitude="-4.479300042802791" data-tags="atv,demo-motorcycle,motorcycle" data-phone="952352181" data-email="" data-website-url="" data-image=""></div>
+    <div class="dl-cms-item" data-name="DEVIL'S EXTREM" data-slug="devil-s-extrem" data-cms-id="0f938dc54edd" data-street="P.I. Alcantarilla, 0, S/N" data-city="Talayuela" data-zip="10310" data-state="Cáceres" data-country="ES" data-latitude="39.9972637343039" data-longitude="-5.61123911349262" data-tags="demo-motorcycle,motorcycle" data-phone="927578659" data-email="" data-website-url="" data-image=""></div>  </div>
+
+</section>
+
+<script>
+// ================================================================
+// STATE
+// ================================================================
+let map, allDealers = [], filtered = [], mapMarkers = [];
+let openIW = null;
+let currentType = 'motorcycle';
+let currentProvince = '';
+let query = '';
+let directionsService, directionsRenderer;
+let activeRoute = null;
+
+// ================================================================
+// INIT — renders immediately with whatever is in the DOM,
+// then polls in the background for new CMS items (Finsweet, etc.)
+// and refreshes once the count stabilizes.
+// ================================================================
+const CMS_POLL_INTERVAL = 500;
+const CMS_STABLE_AFTER  = 2000;
+
+function initDealerLocator() {
+  allDealers = parseCMS();
+  console.log('[DL] Initial parse:', allDealers.length, 'dealers');
+
+  // --- Init map ---
+  map = new google.maps.Map(document.getElementById('dlMap'), {
+    center: { lat: 40.0, lng: -3.7 },
+    zoom: 6,
+    styles: mapStyles(),
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: false,
+    zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER },
+  });
+
+  directionsService = new google.maps.DirectionsService();
+  directionsRenderer = new google.maps.DirectionsRenderer({
+    map,
+    suppressMarkers: false,
+    polylineOptions: { strokeColor: '#009FC2', strokeWeight: 5, strokeOpacity: 0.8 },
+  });
+
+  // --- Wire controls ---
+  wireTypeButtons();
+  wireProvinceFilter();
+  wireSearch();
+
+  // --- Render immediately with current items ---
+  applyAll();
+
+  // --- Poll for late-arriving CMS items in the background ---
+  let lastCount = allDealers.length;
+  let stableFor = 0;
+
+  const poll = setInterval(() => {
+    const count = document.querySelectorAll('.dl-cms-item').length;
+    if (count === lastCount) {
+      stableFor += CMS_POLL_INTERVAL;
+    } else {
+      console.log('[DL] New CMS items detected:', count, '(was', lastCount + ')');
+      lastCount = count;
+      stableFor = 0;
+      allDealers = parseCMS();
+      console.log('[DL] Refreshed →', allDealers.length, 'dealers');
+      populateProvinces();
+      applyAll();
+    }
+
+    if (stableFor >= CMS_STABLE_AFTER) {
+      clearInterval(poll);
+      console.log('[DL] CMS stable at', allDealers.length, 'items — polling stopped');
+    }
+  }, CMS_POLL_INTERVAL);
+}
+
+// ================================================================
+// CMS PARSER (production use)
+// ================================================================
+function parseCMS() {
+  const nodes = document.querySelectorAll('.dl-cms-item');
+  const out = [];
+  nodes.forEach((el, i) => {
+    const lat = parseFloat(el.dataset.latitude);
+    const lng = parseFloat(el.dataset.longitude);
+    if (isNaN(lat) || isNaN(lng)) return;
+    const tags = (el.dataset.tags || '').toLowerCase();
+    out.push({
+      id: i,
+      name: el.dataset.name || '',
+      slug: el.dataset.slug || '',
+      cmsId: el.dataset.cmsId || '',
+      lat, lng,
+      type: tags.replace(/[;,]\s*/g, ','),
+      address: el.dataset.street || '',
+      city: el.dataset.city || '',
+      province: el.dataset.state || '',
+      postalCode: el.dataset.zip || '',
+      country: el.dataset.country || '',
+      email: el.dataset.email || '',
+      phone: el.dataset.phone || '',
+      website: el.dataset.websiteUrl || '',
+      image: el.dataset.image || '',
+    });
+  });
+  return out;
+}
+
+// ================================================================
+// TYPE FILTER BUTTONS
+// ================================================================
+function wireTypeButtons() {
+  document.querySelectorAll('.dl-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.type;
+      if (currentType === t) {
+        // deselect → show all
+        currentType = null;
+        document.querySelectorAll('.dl-type-btn').forEach(b => b.classList.remove('active'));
+      } else {
+        currentType = t;
+        document.querySelectorAll('.dl-type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      applyAll();
+    });
+  });
+}
+
+// ================================================================
+// PROVINCE FILTER SELECT
+// ================================================================
+function wireProvinceFilter() {
+  populateProvinces();
+  document.getElementById('dlProvince').addEventListener('change', e => {
+    currentProvince = e.target.value;
+    applyAll();
+  });
+}
+
+function populateProvinces() {
+  const sel = document.getElementById('dlProvince');
+  const prev = sel.value;
+  const provinces = [...new Set(allDealers.map(d => d.province).filter(Boolean))];
+  provinces.sort((a, b) => a.localeCompare(b, 'es'));
+  sel.innerHTML = '<option value="">Todas las provincias</option>'
+    + provinces.map(p => `<option value="${p}">${p}</option>`).join('');
+  sel.value = prev;
+}
+
+// ================================================================
+// SEARCH INPUT
+// ================================================================
+function wireSearch() {
+  const input = document.getElementById('dlSearch');
+  let t;
+  input.addEventListener('input', e => {
+    clearTimeout(t);
+    t = setTimeout(() => { query = e.target.value.toLowerCase().trim(); applyAll(); }, 200);
+  });
+}
+
+// ================================================================
+// APPLY FILTERS → re-render list + markers
+// ================================================================
+function applyAll() {
+  if (activeRoute) clearDirections();
+
+  let r = [...allDealers];
+
+  // type
+  if (currentType) r = r.filter(d => d.type.includes(currentType));
+
+  // province
+  if (currentProvince) r = r.filter(d => d.province === currentProvince);
+
+  // zip code
+  if (query) r = r.filter(d => d.postalCode.toLowerCase().includes(query));
+
+  filtered = r;
+  renderList();
+  syncMarkers();
+  fitBounds();
+}
+
+// ================================================================
+// RENDER GROUPED LIST
+// ================================================================
+function renderList() {
+  const el = document.getElementById('dlList');
+  if (!filtered.length) {
+    el.innerHTML = '<div class="dl-no-results">No se encontraron concesionarios</div>';
+    return;
+  }
+
+  // group
+  const groups = {};
+  filtered.forEach(d => {
+    const k = d.province || 'Otros';
+    (groups[k] = groups[k] || []).push(d);
+  });
+
+  const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'es'));
+  let html = '';
+
+  keys.forEach(k => {
+    html += `<span class="dl-group-label">${k}</span>`;
+    groups[k].forEach(d => {
+      const addr = [d.address, d.city, d.postalCode, d.province, d.country].filter(Boolean).join(', ');
+      const ph = phoneLine(d);
+      html += `<div class="dl-card" data-id="${d.id}">
+        <div class="dl-card-name">${d.name}</div>
+        <div class="dl-card-address">${addr}</div>
+        ${d.email ? `<div class="dl-card-email">${d.email}</div>` : ''}
+        ${ph ? `<div class="dl-card-phone">${ph}</div>` : ''}
+        ${d.website ? `<div class="dl-card-website"><a href="${d.website}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Visitar web</a></div>` : ''}
+      </div>`;
+    });
+  });
+
+  el.innerHTML = html;
+
+  // attach click handlers
+  el.querySelectorAll('.dl-card').forEach(card => {
+    card.addEventListener('click', () => onCardClick(parseInt(card.dataset.id)));
+  });
+}
+
+function phoneLine(d) {
+  if (!d.phone) return '';
+  return 'Tfno: ' + d.phone;
+}
+
+// ================================================================
+// MAP MARKERS
+// ================================================================
+function syncMarkers() {
+  mapMarkers.forEach(m => m.setMap(null));
+  mapMarkers = [];
+
+  filtered.forEach(d => {
+    const m = new google.maps.Marker({
+      position: { lat: d.lat, lng: d.lng },
+      map,
+      title: d.name,
+      icon: markerPin(),
+      _id: d.id,
+    });
+    m.addListener('click', () => {
+      showPopup(d, m);
+      highlightCard(d.id);
+    });
+    mapMarkers.push(m);
+  });
+}
+
+function markerPin() {
+  return {
+    url: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="31" height="39" viewBox="0 0 31 39" fill="none"><path d="M15.5 20.3402C12.6578 20.3402 10.3333 18.0522 10.3333 15.2543C10.3333 12.4565 12.6594 10.1701 15.5 10.1701C18.3405 10.1701 20.6667 12.4581 20.6667 15.2543C20.6667 18.0506 18.3405 20.3402 15.5 20.3402ZM31 15.7626C31 6.53368 24.155 0 15.5 0C6.84494 0 0 6.53368 0 15.7626C0 21.711 5.03804 29.5931 15.5 39C25.9619 29.5931 31 21.7126 31 15.7626Z" fill="url(#g)"/><defs><linearGradient id="g" x1="8.41496" y1="28.0416" x2="31.4014" y2="0.219804" gradientUnits="userSpaceOnUse"><stop stop-color="#00C2C1"/><stop offset="1" stop-color="#009FC2"/></linearGradient></defs></svg>'),
+    scaledSize: new google.maps.Size(31, 39),
+    anchor: new google.maps.Point(15.5, 39),
+  };
+}
+
+// ================================================================
+// POPUP (InfoWindow)
+// ================================================================
+function showPopup(d, marker) {
+  if (openIW) openIW.close();
+  const addr = [d.address, d.city, d.postalCode, d.province, d.country].filter(Boolean).join(', ');
+  const ph = phoneLine(d);
+  const html = `<div class="dl-popup">
+    ${d.image ? `<img class="dl-popup-img" src="${d.image}" alt="${d.name}">` : ''}
+    <div class="dl-popup-body">
+      <div class="dl-popup-name">${d.name}</div>
+      <div class="dl-popup-address">${addr}</div>
+      ${d.email ? `<div class="dl-popup-email">${d.email}</div>` : ''}
+      ${ph ? `<div class="dl-popup-phone">${ph}</div>` : ''}
+      ${d.website ? `<div class="dl-popup-website"><a href="${d.website}" target="_blank" rel="noopener">Visitar web</a></div>` : ''}
+      <button class="dl-popup-directions" onclick="handleDirections(${d.lat},${d.lng})">${activeRoute && activeRoute.lat === d.lat && activeRoute.lng === d.lng ? 'Cerrar ruta' : 'Cómo llegar'}</button>
+    </div>
+  </div>`;
+  const iw = new google.maps.InfoWindow({ content: html });
+  iw.open(map, marker);
+  openIW = iw;
+}
+
+// ================================================================
+// DIRECTIONS
+// ================================================================
+function handleDirections(lat, lng) {
+  if (openIW) openIW.close();
+
+  if (activeRoute && activeRoute.lat === lat && activeRoute.lng === lng) {
+    clearDirections();
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    alert('Tu navegador no soporta geolocalización.');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => showDirections(pos.coords.latitude, pos.coords.longitude, lat, lng),
+    err => {
+      if (err.code === err.PERMISSION_DENIED) {
+        alert('Permite el acceso a tu ubicación para ver la ruta.');
+      } else {
+        alert('No se pudo obtener tu ubicación. Inténtalo de nuevo.');
+      }
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function showDirections(originLat, originLng, destLat, destLng) {
+  directionsService.route(
+    {
+      origin: { lat: originLat, lng: originLng },
+      destination: { lat: destLat, lng: destLng },
+      travelMode: google.maps.TravelMode.DRIVING,
+    },
+    (result, status) => {
+      if (status === 'OK') {
+        directionsRenderer.setDirections(result);
+        activeRoute = { lat: destLat, lng: destLng };
+      } else {
+        alert('No se pudo calcular la ruta. Código: ' + status);
+      }
+    }
+  );
+}
+
+function clearDirections() {
+  directionsRenderer.setDirections({ routes: [] });
+  activeRoute = null;
+}
+
+// ================================================================
+// CARD CLICK → fly to + popup
+// ================================================================
+function onCardClick(id) {
+  const d = allDealers.find(x => x.id === id);
+  if (!d) return;
+  highlightCard(id);
+  const marker = mapMarkers.find(m => m._id === id);
+  flyTo(d.lat, d.lng, 13, () => { if (marker) showPopup(d, marker); });
+}
+
+function highlightCard(id) {
+  document.querySelectorAll('.dl-card').forEach(c => c.classList.remove('active'));
+  const card = document.querySelector(`.dl-card[data-id="${id}"]`);
+  if (card) {
+    card.classList.add('active');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// ================================================================
+// FLY-TO ANIMATION
+// ================================================================
+function flyTo(lat, lng, zoom, onComplete) {
+  const target = new google.maps.LatLng(lat, lng);
+  map.panTo(target);
+  google.maps.event.addListenerOnce(map, 'idle', () => {
+    if (map.getZoom() !== zoom) {
+      map.setZoom(zoom);
+      google.maps.event.addListenerOnce(map, 'idle', onComplete);
+    } else {
+      onComplete();
+    }
+  });
+}
+
+// ================================================================
+// FIT BOUNDS
+// ================================================================
+function fitBounds() {
+  if (!filtered.length) return;
+  if (filtered.length === 1) {
+    map.setCenter({ lat: filtered[0].lat, lng: filtered[0].lng });
+    map.setZoom(12);
+    return;
+  }
+  const b = new google.maps.LatLngBounds();
+  filtered.forEach(d => b.extend({ lat: d.lat, lng: d.lng }));
+  map.fitBounds(b, { top: 40, right: 40, bottom: 40, left: 40 });
+}
+
+// ================================================================
+// MAP STYLES (clean)
+// ================================================================
+function mapStyles() {
+  return [
+    { featureType:'poi', elementType:'labels', stylers:[{ visibility:'off' }] },
+    { featureType:'poi.business', stylers:[{ visibility:'off' }] },
+    { featureType:'transit', stylers:[{ visibility:'off' }] },
+    { featureType:'road', elementType:'labels.icon', stylers:[{ visibility:'off' }] },
+    { featureType:'water', elementType:'geometry.fill', stylers:[{ color:'#ddeeff' }] },
+  ];
+}
+</script>
+
+<!-- ============================================================
+     GOOGLE MAPS — Replace TU_API_KEY
+     ============================================================ -->
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBORkrloL5_bc5TXM5dkhnpHT_rjSGdNCU&callback=initDealerLocator">
+</script>
+
+</body>
+</html>
